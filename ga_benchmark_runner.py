@@ -638,6 +638,7 @@ def prepare_benchmark_runtime(
         logger.info("Skipping benchmark train_model because config.model was provided.")
 
     compare_baselines_flag = bool(getattr(config, "compare_baselines", False))
+    enable_faithfulness_flag = bool(getattr(config, "enable_faithfulness", True))
     baseline_faithfulness_vectors: Dict[str, np.ndarray] = {}
 
     if config.load_evaluation_path:
@@ -664,16 +665,21 @@ def prepare_benchmark_runtime(
             run_dir,
             seed=effective_seed,
         )
-        baseline_faithfulness_vectors = evaluate_baseline_faithfulness_sweep(
-            config=config,
-            model=model,
-            exp=exp,
-            task=task,
-            methods=methods,
-            num_steps=faithfulness_num_steps,
-            noise_max=faithfulness_noise_max,
-            seed=effective_seed,
-        )
+        if enable_faithfulness_flag:
+            baseline_faithfulness_vectors = evaluate_baseline_faithfulness_sweep(
+                config=config,
+                model=model,
+                exp=exp,
+                task=task,
+                methods=methods,
+                num_steps=faithfulness_num_steps,
+                noise_max=faithfulness_noise_max,
+                seed=effective_seed,
+            )
+        else:
+            logger.info(
+                "Skipping baseline faithfulness sweep (enable_faithfulness=False)."
+            )
     else:
         logger.info(
             "Skipping baseline evaluation suite (compare_baselines=False) "

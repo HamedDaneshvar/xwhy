@@ -407,6 +407,7 @@ def run_benchmark_explainer_test(
         load_evaluation_path=None,
         random_seed=random_seed,
         compare_baselines=compare_baselines,
+        enable_faithfulness=enable_faithfulness,
     )
 
     baseline_vectors: dict[str, np.ndarray] = {}
